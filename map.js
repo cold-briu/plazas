@@ -48,7 +48,8 @@ const mapView = (() => {
         <b>${money(r.remuneracion)}</b> · inicia ${r.fecha_inicio}${favs.has(r.codigo_plaza) ? ' ★' : ''}
         <div>${esc(r.institucion)}</div>
         <div class="muted">${esc(r.incentivo)}</div>
-        <div class="muted">Código ${esc(r.codigo_plaza)}</div></li>`).join('')}</ul>`;
+        <div class="muted">Código ${esc(r.codigo_plaza)}</div>
+        <div class="links">${linkButton(mapsSearchUrl(r), '🗺️ Buscar en Google Maps')}</div></li>`).join('')}</ul>`;
   }
 
   function render() {

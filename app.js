@@ -3,6 +3,9 @@ const money = n => '$' + Math.round(n).toLocaleString('es-CO');
 const norm = s => String(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clean = s => String(s).replace(/^["\s]+|["\s]+$/g, '');
+const linkButton = (url, label) => `<a class="linkbtn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+const townSearchUrl = p => 'https://www.google.com/search?q=' + encodeURIComponent(`${p.municipio}, ${p.departamento}, Colombia`);
+const mapsSearchUrl = p => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${p.institucion}, ${p.municipio}, ${p.departamento}, Colombia`);
 const monthName = iso => new Date(iso + 'T00:00:00').toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
 // Institution names come as "ENTIDAD - SEDE"; show the entity once when both halves match.
 const instName = s => {
@@ -176,7 +179,7 @@ function rowHtml(p) {
     <td class="nowrap">${p.fecha_inicio}</td>
     <td>${p.conIncentivo === 'Con incentivo' ? '<span class="tag">Sí</span>' : '<span class="muted">No</span>'}</td>
     <td class="inc${p.conIncentivo === 'Con incentivo' ? '' : ' muted'}">${esc(p.incentivo)}</td>
-    <td class="go"><button class="gomap">📍 Ver en mapa</button></td></tr>`;
+    <td class="go"><div class="actions"><button class="gomap">📍 Ver en mapa</button>${linkButton(townSearchUrl(p), '🔎 Ver municipio')}</div></td></tr>`;
   if (!openRows.has(id)) return row;
   const fields = [
     ['Código de plaza', id], ['Código de habilitación', p.codigo_habilitacion], ['Sede', p.numero_sede],
@@ -184,7 +187,8 @@ function rowHtml(p) {
     ['Incentivo', p.incentivo], ['Desplazamiento a', p.con_desplazamiento_a],
     ['Profesión', p.profesion], ['Prioridad indígena', p.prioridad_indigena ? 'Sí' : 'No'],
   ];
-  return row + `<tr class="detail"><td colspan="8"><dl>${fields.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></td></tr>`;
+  return row + `<tr class="detail"><td colspan="8"><dl>${fields.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+</td></tr>`;
 }
 
 function groupBox(id, title, items, open, body) {
@@ -364,7 +368,7 @@ function init() {
       return;
     }
     const row = e.target.closest('tr.row');
-    if (!row) return;
+    if (!row || e.target.closest('a')) return; // links open without toggling the row
     const id = row.dataset.id;
     if (e.target.closest('.gomap')) {
       focusId = id;

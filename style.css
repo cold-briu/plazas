@@ -110,6 +110,11 @@ dl { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; }
 dt { font-size: 12px; font-weight: 800; }
 dd { margin: 0 0 6px; overflow-wrap: anywhere; }
 .empty { padding: 30px; text-align: center; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+a.linkbtn { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 16px; background: var(--pink); color: var(--text); border-radius: 999px; font-weight: 700; text-decoration: none; }
+a.linkbtn:hover { text-decoration: underline; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.actions > * { display: flex; align-items: center; justify-content: center; padding-inline: 8px; font-size: 14px; white-space: nowrap; }
 
 .maptools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
 .maptools button { flex: 1; background: var(--sky); border-color: transparent; font-size: 14px; }
