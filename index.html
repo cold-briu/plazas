@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap">
+<title>Explorador de plazas SSO</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button id="menu" aria-controls="sidebar" aria-expanded="false">☰ Filtros e info <span id="menuBadge" class="tag" hidden></span></button>
+<div id="backdrop"></div>
+
+<div class="layout">
+  <aside id="sidebar" aria-label="Información y filtros">
+    <button id="close" aria-label="Cerrar panel">✕ Cerrar</button>
+    <header>
+      <h1>🩺 Plazas SSO 💖</h1>
+      <p id="title"></p>
+      <p id="subtitle" class="muted"></p>
+    </header>
+    <div id="stats" class="stats"></div>
+    <h2>🔎 Filtros</h2>
+      <div id="filters">
+        <label class="field">Buscar
+          <input type="search" id="q" placeholder="municipio, hospital, vereda, código…">
+        </label>
+        <label class="check"><input type="checkbox" id="onlyFav"> Solo favoritas ★</label>
+        <fieldset>
+          <legend>Remuneración (COP)</legend>
+          <div class="pair">
+            <input type="number" id="salMin" step="100000" aria-label="Remuneración mínima">
+            <input type="number" id="salMax" step="100000" aria-label="Remuneración máxima">
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Fecha de inicio</legend>
+          <div class="pair">
+            <input type="date" id="dateMin" aria-label="Inicio desde">
+            <input type="date" id="dateMax" aria-label="Inicio hasta">
+          </div>
+        </fieldset>
+        <div id="facets"></div>
+        <button id="reset">Limpiar filtros</button>
+        <button id="apply">Ver resultados ✨</button>
+      </div>
+  </aside>
+
+  <main>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="mapa" aria-selected="true">Mapa</button>
+      <button role="tab" data-tab="plazas" aria-selected="false">Plazas</button>
+      <button role="tab" data-tab="incentivos" aria-selected="false">Incentivos</button>
+    </div>
+    <details class="toolbar">
+      <summary>⚙️ <span id="toolbarTitle">Agrupar y ordenar</span></summary>
+      <div class="controls">
+        <label class="groupctl">Agrupar por <select id="group1"></select></label>
+        <label class="groupctl">y luego por <select id="group2"></select></label>
+        <label>Ordenar <select id="sort"></select></label>
+        <button id="expand" class="listctl">Expandir todo</button>
+        <button id="collapse" class="listctl">Contraer todo</button>
+      </div>
+    </details>
+    <div id="results" aria-live="polite"></div>
+    <section id="mapPanel" hidden>
+      <div class="maptools">
+        <button id="fitResults">Ajustar a resultados</button>
+        <button id="fitColombia">Ver toda Colombia</button>
+        <span id="mapNote" class="muted" role="status"></span>
+      </div>
+      <div id="map"></div>
+    </section>
+  </main>
+</div>
+
+<script src="data.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="map.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
