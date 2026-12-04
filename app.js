@@ -92,6 +92,7 @@ const groupState = new Map(); // group path -> open?
 let defaultOpen = null;       // set by expand / collapse all
 let shown = [];
 let tab = 'mapa';
+let focusId = null; // set while the map shows a single plaza
 
 function matches(p, skip) {
   const words = norm($('q').value).split(/\s+/).filter(Boolean);
@@ -161,7 +162,7 @@ function table(list) {
   const [key, dir] = $('sort').value.split(':');
   const th = (k, label) => `<th data-sort="${k}">${label}${k === key ? (dir > 0 ? ' ↑' : ' ↓') : ''}</th>`;
   return `<div class="tablewrap"><table>
-    <thead><tr><th aria-label="Favorita"></th>${th('municipio', 'Municipio')}${th('institucion', 'Institución')}${th('remuneracion', 'Remuneración')}${th('fecha_inicio', 'Inicio')}<th>Incentivo</th><th>Detalle del incentivo</th></tr></thead>
+    <thead><tr><th aria-label="Favorita"></th>${th('municipio', 'Municipio')}${th('institucion', 'Institución')}${th('remuneracion', 'Remuneración')}${th('fecha_inicio', 'Inicio')}<th>Incentivo</th><th>Detalle del incentivo</th><th aria-label="Mapa"></th></tr></thead>
     <tbody>${sorted(list).map(rowHtml).join('')}</tbody></table></div>`;
 }
 
@@ -174,7 +175,8 @@ function rowHtml(p) {
     <td class="num">${money(p.remuneracion)}</td>
     <td class="nowrap">${p.fecha_inicio}</td>
     <td>${p.conIncentivo === 'Con incentivo' ? '<span class="tag">Sí</span>' : '<span class="muted">No</span>'}</td>
-    <td class="inc${p.conIncentivo === 'Con incentivo' ? '' : ' muted'}">${esc(p.incentivo)}</td></tr>`;
+    <td class="inc${p.conIncentivo === 'Con incentivo' ? '' : ' muted'}">${esc(p.incentivo)}</td>
+    <td class="go"><button class="gomap">📍 Ver en mapa</button></td></tr>`;
   if (!openRows.has(id)) return row;
   const fields = [
     ['Código de plaza', id], ['Código de habilitación', p.codigo_habilitacion], ['Sede', p.numero_sede],
@@ -182,7 +184,7 @@ function rowHtml(p) {
     ['Incentivo', p.incentivo], ['Desplazamiento a', p.con_desplazamiento_a],
     ['Profesión', p.profesion], ['Prioridad indígena', p.prioridad_indigena ? 'Sí' : 'No'],
   ];
-  return row + `<tr class="detail"><td colspan="7"><dl>${fields.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></td></tr>`;
+  return row + `<tr class="detail"><td colspan="8"><dl>${fields.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></td></tr>`;
 }
 
 function groupBox(id, title, items, open, body) {
@@ -259,6 +261,7 @@ function updateBadge() {
 }
 
 function render() {
+  focusId = null;
   shown = plazas.filter(p => matches(p));
   updateBadge();
   updateCounts();
@@ -334,10 +337,12 @@ function init() {
     $('mapPanel').hidden = tab !== 'mapa';
   };
   for (const button of document.querySelectorAll('[data-tab]')) button.onclick = () => {
+    focusId = null;
     showTab(button.dataset.tab);
     renderResults();
   };
   showTab(tab);
+  $('showAll').onclick = () => { focusId = null; renderResults(); };
 
   // Group bodies are rendered only while open.
   $('results').addEventListener('click', e => {
@@ -361,7 +366,12 @@ function init() {
     const row = e.target.closest('tr.row');
     if (!row) return;
     const id = row.dataset.id;
-    if (e.target.closest('.star')) {
+    if (e.target.closest('.gomap')) {
+      focusId = id;
+      showTab('mapa');
+      renderResults();
+      window.scrollTo(0, 0);
+    } else if (e.target.closest('.star')) {
       favs.has(id) ? favs.delete(id) : favs.add(id);
       try { localStorage.setItem('sso-favs', JSON.stringify([...favs])); } catch {}
       $('onlyFav').checked ? render() : renderResults();

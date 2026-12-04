@@ -86,7 +86,7 @@ legend { font-weight: 800; padding: 0; margin-bottom: 4px; }
 /* On phones every table row is a card. */
 table, tbody, .detail, .detail td { display: block; width: 100%; }
 thead { display: none; }
-tr.row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "star town pay" "inst inst inst" "date date has" "inc inc inc"; gap: 6px 8px; align-items: center; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
+tr.row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "star town pay" "inst inst inst" "date date has" "inc inc inc" "go go go"; gap: 6px 8px; align-items: center; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
 td { padding: 0; text-align: left; vertical-align: top; }
 tr.row td:nth-child(1) { grid-area: star; }
 tr.row td:nth-child(2) { grid-area: town; font-weight: 800; }
@@ -99,6 +99,9 @@ tr.row td:nth-child(6) { grid-area: has; font-size: 13px; text-align: right; }
 tr.row td:nth-child(6)::before { content: "Incentivo: "; }
 td.inc { grid-area: inc; background: var(--peach); border-radius: 12px; padding: 8px 10px; font-size: 13px; white-space: pre-line; overflow-wrap: anywhere; }
 td.inc.muted { background: var(--soft); }
+tr.row td.go { grid-area: go; }
+.gomap { width: 100%; background: var(--sky); border-color: transparent; white-space: nowrap; }
+#showAll { flex-basis: 100%; background: var(--pink); }
 td.num, td.nowrap { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .star { border: 0; background: var(--soft); width: 42px; padding: 0; font-size: 22px; line-height: 1; color: var(--muted); }
 .star[aria-pressed=true] { background: var(--peach); color: #e08a00; }
@@ -136,6 +139,7 @@ dd { margin: 0 0 6px; overflow-wrap: anywhere; }
   .grp > summary strong { flex: 1 1 200px; }
   .grp > summary .muted { flex-basis: auto; }
   .maptools button { flex: none; }
+  #showAll { flex-basis: auto; }
   #mapNote { flex: 1 1 260px; }
   #map { height: 70vh; }
 }

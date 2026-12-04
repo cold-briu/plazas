@@ -54,19 +54,21 @@ const mapView = (() => {
   function render() {
     layer.clearLayers();
     const towns = new Map();
-    for (const p of shown) {
+    const list = focusId ? plazas.filter(p => p.codigo_plaza === focusId) : shown;
+    $('showAll').hidden = !focusId;
+    for (const p of list) {
       const key = placeKey(p.departamento, p.municipio);
       if (!towns.has(key)) towns.set(key, []);
       towns.get(key).push(p);
     }
-    const points = [], missing = [];
+    const points = [], missing = [], markers = [];
     for (const [key, items] of towns) {
       const at = coords[key];
       if (!at) { missing.push(items[0].municipio); continue; }
       points.push(at);
       const incentive = items.some(p => p.conIncentivo === 'Con incentivo');
       const title = `${items[0].municipio}: ${items.length} ${items.length === 1 ? 'plaza' : 'plazas'}`;
-      L.marker(at, {
+      markers.push(L.marker(at, {
         title,
         alt: title,
         icon: L.divIcon({
@@ -74,16 +76,19 @@ const mapView = (() => {
           html: `<div class="pin${incentive ? ' with' : ''}"><span>${items.length}</span></div>`,
           iconSize: [30, 30], iconAnchor: [15, 36], popupAnchor: [0, -34],
         }),
-      }).bindPopup(popup(items), { maxWidth: 300, maxHeight: 280 }).addTo(layer);
+      }).bindPopup(popup(items), { maxWidth: 300, maxHeight: 280 }).addTo(layer));
     }
-    note(`${points.length} municipios en el mapa. El número es la cantidad de plazas; verde indica que al menos una tiene incentivo. Ubicación aproximada: punto del municipio, no de la sede.`
+    note(focusId
+      ? `Mostrando solo la plaza ${focusId} en ${list[0].municipio}. Ubicación aproximada: punto del municipio, no de la sede.` + (missing.length ? ' Sin coordenadas.' : '')
+      : `${points.length} municipios en el mapa. El número es la cantidad de plazas; verde indica que al menos una tiene incentivo. Ubicación aproximada: punto del municipio, no de la sede.`
       + (missing.length ? ` Sin coordenadas: ${missing.join(', ')}.` : ''));
     // Reframe only when the set of places changes, so sorting keeps the current zoom.
-    const fit = [...towns.keys()].sort().join();
+    const fit = (focusId || '') + [...towns.keys()].sort().join();
     if (points.length && fit !== lastFit) {
       lastFit = fit;
-      map.fitBounds(points, { padding: [40, 40], maxZoom: 11 });
+      map.fitBounds(points, { padding: [40, 40], maxZoom: 11, animate: false });
     }
+    if (focusId) markers[0]?.openPopup();
   }
 
   return {
